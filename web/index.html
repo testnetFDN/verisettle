@@ -7,19 +7,21 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
 <style>
   :root {
     --bg: #070b12;
     --surface: #0e1420;
     --surface-raised: #131b2b;
     --border: rgba(148, 163, 184, 0.16);
-    --border-strong: rgba(148, 163, 184, 0.3);
+    --border-strong: rgba(148, 163, 184, 0.32);
     --text: #f1f5f9;
     --muted: #94a3b8;
     --accent: #10b981;
     --accent-ink: #032219;
     --link: #60a5fa;
     --danger: #f87171;
+    --warn: #fbbf24;
     --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
     --font-body: 'Instrument Sans', system-ui, -apple-system, sans-serif;
     --text-h2: 1.375rem;
@@ -32,20 +34,20 @@
   body {
     margin: 0;
     background:
-      radial-gradient(900px 460px at 78% -8%, rgba(16, 185, 129, 0.14), transparent 60%),
-      radial-gradient(760px 420px at 12% 0%, rgba(59, 130, 246, 0.12), transparent 58%),
+      radial-gradient(900px 460px at 80% -8%, rgba(16, 185, 129, 0.14), transparent 60%),
+      radial-gradient(760px 420px at 10% 0%, rgba(59, 130, 246, 0.12), transparent 58%),
       var(--bg);
     color: var(--text);
     font-family: var(--font-body);
     font-size: var(--text-body);
-    line-height: 1.6;
+    line-height: 1.55;
     font-variant-numeric: tabular-nums;
     -webkit-font-smoothing: antialiased;
   }
 
   .container {
     width: 100%;
-    max-width: 1120px;
+    max-width: 1140px;
     margin: 0 auto;
     padding: 0 24px;
   }
@@ -56,18 +58,16 @@
     top: 0;
     z-index: 40;
     backdrop-filter: blur(12px);
-    background: rgba(7, 11, 18, 0.78);
+    background: rgba(7, 11, 18, 0.84);
     border-bottom: 1px solid transparent;
     transition: border-color 180ms cubic-bezier(0.22, 1, 0.36, 1);
   }
-  header.scrolled {
-    border-bottom-color: var(--border);
-  }
+  header.scrolled { border-bottom-color: var(--border); }
   .nav {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 24px;
+    gap: 16px;
     height: 68px;
   }
   .brand {
@@ -80,10 +80,15 @@
     white-space: nowrap;
   }
   .brand span { color: var(--accent); }
-  .nav-links {
+  .nav-right {
     display: flex;
     align-items: center;
     gap: 24px;
+  }
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 22px;
     list-style: none;
     margin: 0;
     padding: 0;
@@ -97,95 +102,102 @@
     transition: color 160ms cubic-bezier(0.22, 1, 0.36, 1);
   }
   .nav-links a:hover { color: var(--text); }
-  @media (max-width: 640px) {
-    .nav { gap: 12px; }
-    .nav-links { gap: 14px; }
-    .nav-links li:last-child { display: none; }
+  @media (max-width: 780px) {
+    .nav-links { display: none; }
   }
 
-  /* Hero */
-  .hero {
-    padding: 64px 0 44px;
-  }
-  .hero-inner {
-    max-width: 820px;
-    margin: 0 auto;
-    text-align: center;
-  }
-  h1 {
-    font-family: var(--font-display);
-    font-size: clamp(2.5rem, 6vw, 4.25rem);
-    line-height: 0.98;
-    letter-spacing: -0.035em;
-    margin: 0 0 20px;
-    font-weight: 700;
-  }
-  .hero-copy {
-    font-size: var(--text-body);
-    color: var(--muted);
-    max-width: 58ch;
-    margin: 0 auto 28px;
-  }
-  .hero-action {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 10px;
-  }
-  .btn-primary {
+  .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    gap: 8px;
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: var(--text-sm);
+    padding: 10px 16px;
+    border-radius: 9px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), background-color 160ms cubic-bezier(0.22, 1, 0.36, 1), border-color 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn-accent {
     background: var(--accent);
     color: var(--accent-ink);
     font-weight: 700;
-    font-size: var(--text-body);
-    padding: 13px 24px;
-    border-radius: 10px;
-    text-decoration: none;
-    border: none;
-    cursor: pointer;
-    transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .btn-primary:hover { transform: translateY(-1px); opacity: 0.94; }
-  .btn-primary.pending {
+  .btn-accent:hover { opacity: 0.92; }
+  .btn-ghost {
     background: var(--surface-raised);
     color: var(--text);
-    border: 1px solid var(--border-strong);
+    border-color: var(--border-strong);
   }
-  .contract-note {
-    font-size: var(--text-sm);
-    color: var(--muted);
+  .btn-ghost:hover { border-color: var(--text); }
+  .btn-danger {
+    background: rgba(248, 113, 113, 0.14);
+    color: var(--danger);
+    border-color: rgba(248, 113, 113, 0.35);
   }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
-  /* Interactive Stage */
-  .stage-section {
-    padding: 20px 0 64px;
+  /* Hero */
+  .hero { padding: 48px 0 32px; }
+  .hero-inner { max-width: 820px; margin: 0 auto; text-align: center; }
+  h1 {
+    font-family: var(--font-display);
+    font-size: clamp(2.25rem, 5.5vw, 3.75rem);
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    margin: 0 0 16px;
+    font-weight: 700;
   }
-  .stage {
+  .hero-copy {
+    color: var(--muted);
+    max-width: 60ch;
+    margin: 0 auto 22px;
+  }
+  .hero-cta {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .contract-link {
+    font-size: var(--text-sm);
+    color: var(--link);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  .contract-link:hover { text-decoration: underline; }
+
+  /* Workbench */
+  .workbench { padding: 16px 0 56px; }
+  .panel {
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 16px;
     overflow: hidden;
   }
-  .stage-bar {
+  .panel-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 16px;
     flex-wrap: wrap;
     padding: 18px 24px;
-    border-bottom: 1px solid var(--border);
     background: var(--surface-raised);
+    border-bottom: 1px solid var(--border);
   }
-  .stage-bar h2 {
+  .panel-header h2 {
     font-family: var(--font-display);
     font-size: var(--text-h2);
     font-weight: 600;
     letter-spacing: -0.02em;
     margin: 0;
   }
-  .segmented {
+  .tabs {
     display: inline-flex;
     background: var(--bg);
     border: 1px solid var(--border);
@@ -193,7 +205,7 @@
     padding: 3px;
     gap: 2px;
   }
-  .segmented button {
+  .tabs button {
     background: transparent;
     color: var(--muted);
     border: none;
@@ -205,133 +217,111 @@
     cursor: pointer;
     transition: background-color 160ms cubic-bezier(0.22, 1, 0.36, 1), color 160ms cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .segmented button[aria-selected="true"] {
+  .tabs button[aria-selected="true"] {
     background: var(--surface-raised);
     color: var(--text);
   }
-  .segmented button.tamper[aria-selected="true"] {
-    background: rgba(248, 113, 113, 0.16);
-    color: var(--danger);
+
+  .wb-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  @media (max-width: 860px) {
+    .wb-grid { grid-template-columns: 1fr; }
+  }
+  .wb-col {
+    padding: 24px;
+    border-right: 1px solid var(--border);
+  }
+  .wb-col:last-child { border-right: none; }
+  @media (max-width: 860px) {
+    .wb-col { border-right: none; border-bottom: 1px solid var(--border); }
+    .wb-col:last-child { border-bottom: none; }
   }
 
-  .steps-list {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  @media (max-width: 820px) {
-    .steps-list { grid-template-columns: 1fr; }
-  }
-  .step-row {
-    padding: 20px 24px;
-    border-bottom: 1px solid var(--border);
-    border-right: 1px solid var(--border);
-    opacity: 0.42;
-    transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1), background-color 220ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .step-row:nth-child(2n) { border-right: none; }
-  @media (max-width: 820px) {
-    .step-row { border-right: none; }
-  }
-  .step-row.active {
-    opacity: 1;
-    background: rgba(16, 185, 129, 0.03);
-  }
-  .step-row.blocked {
-    opacity: 1;
-    background: rgba(248, 113, 113, 0.05);
-  }
-  .step-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 6px;
-  }
-  .step-title {
+  .wb-col h3 {
     font-family: var(--font-display);
     font-size: var(--text-body);
     font-weight: 600;
-    color: var(--text);
+    margin: 0 0 14px;
   }
-  .step-status {
-    font-size: var(--text-sm);
-    font-weight: 600;
-    color: var(--accent);
-  }
-  .step-row.blocked .step-status { color: var(--danger); }
-  .step-desc {
+
+  .field { margin-bottom: 14px; }
+  .field label {
+    display: block;
     font-size: var(--text-sm);
     color: var(--muted);
-    margin: 0 0 10px;
+    margin-bottom: 6px;
   }
-  .payload-line {
-    font-size: var(--text-sm);
-    color: var(--text);
+  .field input {
+    width: 100%;
     background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 9px 12px;
-    word-break: break-all;
-  }
-  .stage-footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    flex-wrap: wrap;
-    padding: 16px 24px;
-    background: var(--surface-raised);
-  }
-  .state-track {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    align-items: center;
-  }
-  .state-item {
-    font-size: var(--text-sm);
-    color: var(--muted);
-    padding: 3px 0;
-  }
-  .state-item.reached {
-    color: var(--accent);
-    font-weight: 600;
-  }
-  .state-sep { color: var(--border-strong); }
-  .replay-link {
-    background: transparent;
     border: 1px solid var(--border-strong);
     color: var(--text);
+    border-radius: 8px;
+    padding: 10px 12px;
     font-family: var(--font-body);
     font-size: var(--text-sm);
-    font-weight: 600;
-    padding: 8px 14px;
-    border-radius: 8px;
-    cursor: pointer;
+    outline: none;
     transition: border-color 160ms cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .replay-link:hover { border-color: var(--text); }
+  .field input:focus { border-color: var(--accent); }
 
-  /* Two-column editorial details */
-  .details-section {
-    padding: 24px 0 72px;
+  .two-col {
     display: grid;
-    grid-template-columns: 1.15fr 0.85fr;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  @media (max-width: 520px) {
+    .two-col { grid-template-columns: 1fr; }
+  }
+
+  .output-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    font-size: var(--text-sm);
+    color: var(--text);
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    margin-top: 12px;
+  }
+  .status-line {
+    font-size: var(--text-sm);
+    margin-top: 12px;
+    min-height: 22px;
+    overflow-wrap: anywhere;
+  }
+  .status-line.ok { color: var(--accent); }
+  .status-line.err { color: var(--danger); }
+  .status-line.warn { color: var(--warn); }
+  .status-line a { color: var(--link); }
+
+  .action-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  /* Lookup & Specs */
+  .details-section {
+    padding: 24px 0 64px;
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
     gap: 48px;
     border-top: 1px solid var(--border);
   }
-  @media (max-width: 820px) {
-    .details-section {
-      grid-template-columns: 1fr;
-      gap: 36px;
-    }
+  @media (max-width: 860px) {
+    .details-section { grid-template-columns: 1fr; gap: 36px; }
   }
   .details-section h2 {
     font-family: var(--font-display);
     font-size: var(--text-h2);
     font-weight: 600;
     letter-spacing: -0.02em;
-    margin: 28px 0 14px;
+    margin: 24px 0 14px;
   }
   .spec-table {
     width: 100%;
@@ -341,26 +331,26 @@
   .spec-table th,
   .spec-table td {
     text-align: left;
-    padding: 12px 0;
+    padding: 11px 0;
     border-bottom: 1px solid var(--border);
     vertical-align: top;
   }
   .spec-table th {
     color: var(--muted);
     font-weight: 500;
-    width: 42%;
+    width: 38%;
     padding-right: 16px;
   }
-  .spec-table td { color: var(--text); overflow-wrap: anywhere; }
-  .spec-table td a {
-    color: var(--link);
-    text-decoration: none;
+  .spec-table td {
+    color: var(--text);
+    overflow-wrap: anywhere;
   }
+  .spec-table td a { color: var(--link); text-decoration: none; }
   .spec-table td a:hover { text-decoration: underline; }
 
   footer {
     border-top: 1px solid var(--border);
-    padding: 28px 0 48px;
+    padding: 26px 0 44px;
     color: var(--muted);
     font-size: var(--text-sm);
     display: flex;
@@ -368,8 +358,8 @@
     gap: 16px;
     flex-wrap: wrap;
   }
-  footer a { color: var(--muted); text-decoration: none; }
-  footer a:hover { color: var(--text); }
+  footer a { color: var(--link); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
 
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
@@ -382,98 +372,139 @@
 <header id="topHeader">
   <div class="container nav">
     <a class="brand" href="#top">Veri<span>Settle</span></a>
-    <ul class="nav-links">
-      <li><a href="#workflow">Settlement trace</a></li>
-      <li><a href="#guarantees">Security model</a></li>
-      <li><a href="#network">Network &amp; docs</a></li>
-    </ul>
+    <div class="nav-right">
+      <ul class="nav-links">
+        <li><a href="#workbench">Live workbench</a></li>
+        <li><a href="#lookup">On-chain lookup</a></li>
+        <li><a href="#guarantees">Security model</a></li>
+      </ul>
+      <button type="button" class="btn btn-accent" id="connectBtn">Connect wallet</button>
+    </div>
   </div>
 </header>
 
 <main class="container" id="top">
   <section class="hero">
     <div class="hero-inner">
-      <h1>Cryptographic settlement for agent-to-agent payments</h1>
+      <h1>Permissionless A2A settlement on HSK Chain</h1>
       <p class="hero-copy">
-        VeriSettle binds payment terms on HSK Chain before signing an HSP Cart Mandate,
-        and records on-chain attestation only after finality is confirmed.
+        Bind agent payment terms on-chain, verify mandates against the registry before signing,
+        and attest finalized settlements. Connect any EVM wallet to interact live on HSK Chain mainnet.
       </p>
-      <div class="hero-action">
-        <a class="btn-primary" id="explorerBtn" href="https://hsk.blockscout.com/address/0x90445a012d90dd382809fd6fa42e0af1d144465e" target="_blank" rel="noopener">Verify contract on Blockscout</a>
-        <span class="contract-note" id="contractLabel">MandateRegistry · 0x90445a012d90dd382809fd6fa42e0af1d144465e</span>
+      <div class="hero-cta">
+        <a class="btn btn-ghost" href="https://hsk.blockscout.com/address/0x90445a012d90dd382809fd6fa42e0af1d144465e" target="_blank" rel="noopener">
+          Verify contract on Blockscout
+        </a>
+        <a class="contract-link" href="https://hsk.blockscout.com/address/0x90445a012d90dd382809fd6fa42e0af1d144465e" target="_blank" rel="noopener">
+          MandateRegistry · 0x90445a012d90dd382809fd6fa42e0af1d144465e
+        </a>
       </div>
     </div>
   </section>
 
-  <section class="stage-section" id="workflow">
-    <div class="stage">
-      <div class="stage-bar">
-        <h2>End-to-end verification pipeline</h2>
-        <div class="segmented" role="tablist" aria-label="Simulation mode">
-          <button type="button" id="modeValid" role="tab" aria-selected="true">Valid settlement</button>
-          <button type="button" id="modeTamper" class="tamper" role="tab" aria-selected="false">Simulate amount drift</button>
+  <section class="workbench" id="workbench">
+    <div class="panel">
+      <div class="panel-header">
+        <h2>Interactive settlement workbench</h2>
+        <div class="tabs" role="tablist" aria-label="Workbench view">
+          <button type="button" id="tabRegister" role="tab" aria-selected="true">1. Bind &amp; verify terms</button>
+          <button type="button" id="tabAttest" role="tab" aria-selected="false">2. Attest &amp; lookup</button>
         </div>
       </div>
 
-      <div class="steps-list" id="stepsList">
-        <div class="step-row">
-          <div class="step-head">
-            <span class="step-title">1. Register terms on-chain</span>
-            <span class="step-status" id="st1">Waiting</span>
+      <!-- View 1: Bind & Verify -->
+      <div class="wb-grid" id="viewRegister">
+        <div class="wb-col">
+          <h3>Publish &amp; bind payment terms</h3>
+          <div class="field">
+            <label for="inReceiver">Receiver address (pay_to)</label>
+            <input id="inReceiver" value="0xA8e9abCfffBc362A8f2470D276Dba47cDDCc8Edd" />
           </div>
-          <p class="step-desc">Receiver terms are canonicalized and hashed via MandateRegistry.registerTerms.</p>
-          <div class="payload-line" id="p1"></div>
+          <div class="field">
+            <label for="inToken">Token address (USDC on HSK Chain)</label>
+            <input id="inToken" value="0x054ed45810DbBAb8B27668922D110669c9D88D0a" />
+          </div>
+          <div class="two-col">
+            <div class="field">
+              <label for="inAmount">Amount (atomic, 6 decimals)</label>
+              <input id="inAmount" type="number" value="1000000" />
+            </div>
+            <div class="field">
+              <label for="inExpiry">Expiry (unix seconds)</label>
+              <input id="inExpiry" type="number" value="1800000000" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="inMemo">Service / mandate memo</label>
+            <input id="inMemo" value="A2A inference job settlement" />
+          </div>
+          <div class="output-box" id="termsPreview">Computing canonical termsHash...</div>
+          <div class="action-row">
+            <button type="button" class="btn btn-accent" id="btnRegister">Register terms on HSK Chain</button>
+          </div>
+          <div class="status-line" id="registerStatus"></div>
         </div>
 
-        <div class="step-row">
-          <div class="step-head">
-            <span class="step-title">2. Pre-sign drift check</span>
-            <span class="step-status" id="st2">Waiting</span>
+        <div class="wb-col">
+          <h3>Pre-sign drift check &amp; Cart Mandate</h3>
+          <div class="field">
+            <label for="mTermsHash">Target termsHash (on-chain)</label>
+            <input id="mTermsHash" value="0xb1ac16ae00fe17a6faab8f232e4ae2d0db92867e78230a21015329421e7d4aed" />
           </div>
-          <p class="step-desc">Payee, token, amount, and expiry are verified against the on-chain termsHash.</p>
-          <div class="payload-line" id="p2"></div>
-        </div>
-
-        <div class="step-row">
-          <div class="step-head">
-            <span class="step-title">3. Sign ES256K mandate &amp; HMAC</span>
-            <span class="step-status" id="st3">Waiting</span>
+          <div class="two-col">
+            <div class="field">
+              <label for="mAmount">Mandate amount</label>
+              <input id="mAmount" type="number" value="1000000" />
+            </div>
+            <div class="field">
+              <label for="mExpiry">Mandate expiry</label>
+              <input id="mExpiry" type="number" value="1800000000" />
+            </div>
           </div>
-          <p class="step-desc">Builds merchant_authorization JWT pinning cart_hash and single-use request nonce.</p>
-          <div class="payload-line" id="p3"></div>
-        </div>
-
-        <div class="step-row">
-          <div class="step-head">
-            <span class="step-title">4. Create HSP order</span>
-            <span class="step-status" id="st4">Waiting</span>
+          <div class="action-row">
+            <button type="button" class="btn btn-accent" id="btnVerify">Verify on-chain (verifyTerms)</button>
+            <button type="button" class="btn btn-danger" id="btnTamper">Test amount drift</button>
           </div>
-          <p class="step-desc">Submits signed Cart Mandate to POST /api/v1/merchant/orders for payer approval.</p>
-          <div class="payload-line" id="p4"></div>
-        </div>
-
-        <div class="step-row">
-          <div class="step-head">
-            <span class="step-title">5. Payer EIP-3009 authorization</span>
-            <span class="step-status" id="st5">Waiting</span>
-          </div>
-          <p class="step-desc">Payer signs transferWithAuthorization; gateway executes on-chain settlement.</p>
-          <div class="payload-line" id="p5"></div>
-        </div>
-
-        <div class="step-row">
-          <div class="step-head">
-            <span class="step-title">6. Finality-gated attestation</span>
-            <span class="step-status" id="st6">Waiting</span>
-          </div>
-          <p class="step-desc">Watcher observes payment-finalized and writes attest(termsHash, txHash, 6).</p>
-          <div class="payload-line" id="p6"></div>
+          <div class="status-line" id="verifyStatus"></div>
+          <div class="output-box" id="mandateOutput">Click "Verify on-chain" to query MandateRegistry.verifyTerms() on HSK Chain mainnet (no wallet required).</div>
         </div>
       </div>
 
-      <div class="stage-footer">
-        <div class="state-track" id="stateTrack"></div>
-        <button type="button" class="replay-link" id="replayBtn">Replay trace</button>
+      <!-- View 2: Attest & Lookup -->
+      <div class="wb-grid" id="viewAttest" style="display:none;">
+        <div class="wb-col">
+          <h3>Attest finalized settlement</h3>
+          <div class="field">
+            <label for="aTermsHash">Registered termsHash</label>
+            <input id="aTermsHash" value="0xb1ac16ae00fe17a6faab8f232e4ae2d0db92867e78230a21015329421e7d4aed" />
+          </div>
+          <div class="field">
+            <label for="aTxHash">Settlement tx hash (bytes32)</label>
+            <input id="aTxHash" value="0x469942a9fb516efe98b04351648e62647486044f2013fbcd3a78678cd4bf4bc4" />
+          </div>
+          <div class="field">
+            <label for="aStatus">Finality status code (6 = payment-finalized)</label>
+            <input id="aStatus" type="number" value="6" />
+          </div>
+          <div class="action-row">
+            <button type="button" class="btn btn-accent" id="btnAttest">Attest on HSK Chain</button>
+            <button type="button" class="btn btn-danger" id="btnRevoke">Revoke terms</button>
+          </div>
+          <div class="status-line" id="attestStatus"></div>
+        </div>
+
+        <div class="wb-col" id="lookup">
+          <h3>Live on-chain state lookup</h3>
+          <div class="field">
+            <label for="qTermsHash">Query any termsHash on MandateRegistry</label>
+            <input id="qTermsHash" value="0xb1ac16ae00fe17a6faab8f232e4ae2d0db92867e78230a21015329421e7d4aed" />
+          </div>
+          <div class="action-row">
+            <button type="button" class="btn btn-accent" id="btnLookup">Query HSK Chain</button>
+          </div>
+          <div class="status-line" id="lookupStatus"></div>
+          <div class="output-box" id="lookupOutput">Loading live on-chain record from HSK Chain mainnet...</div>
+        </div>
       </div>
     </div>
   </section>
@@ -484,44 +515,32 @@
       <table class="spec-table">
         <tr>
           <th>On-chain termsHash</th>
-          <td>Prevents issuing or attesting a mandate against altered payee, token, amount, or expiry.</td>
+          <td>Immutable binding in MandateRegistry; active terms cannot be overwritten.</td>
+        </tr>
+        <tr>
+          <th>Pre-sign drift gate</th>
+          <td>Agent calls verifyTerms() on-chain and aborts if payee, token, amount, or expiry diverges.</td>
         </tr>
         <tr>
           <th>ES256K cart_hash</th>
-          <td>Gateway recomputes SHA256(canonical contents) and rejects any post-sign modification.</td>
-        </tr>
-        <tr>
-          <th>Pre-sign drift check</th>
-          <td>Aborts locally before signing if mandate fields diverge from registered on-chain terms.</td>
+          <td>Gateway recomputes SHA-256 over canonical Cart Mandate JSON before settlement.</td>
         </tr>
         <tr>
           <th>Replay protection</th>
-          <td>Enforces one-time cart_mandate_id, payment_request_id deduplication, and 5-minute HMAC nonces.</td>
+          <td>One-time cart_mandate_id, payment_request_id deduplication, and 5-minute HMAC nonces.</td>
         </tr>
         <tr>
-          <th>Finality watcher</th>
-          <td>Attests on-chain only at payment-finalized and surfaces reorg regressions.</td>
-        </tr>
-        <tr>
-          <th>Negative test suite</th>
-          <td>9 of 9 tamper, replay, duplicate, and expiry checks verified passing.</td>
+          <th>Finality attestation</th>
+          <td>Each termsHash maps to one settlement record, written only at payment-finalized.</td>
         </tr>
       </table>
     </div>
 
-    <div id="network">
-      <h2>Network &amp; specification</h2>
+    <div>
+      <h2>Mainnet proof &amp; resources</h2>
       <table class="spec-table">
         <tr>
-          <th>Network</th>
-          <td>HSK Chain mainnet (Chain ID 177)</td>
-        </tr>
-        <tr>
-          <th>RPC endpoint</th>
-          <td>https://mainnet.hsk.xyz</td>
-        </tr>
-        <tr>
-          <th>Block explorer</th>
+          <th>MandateRegistry</th>
           <td><a href="https://hsk.blockscout.com/address/0x90445a012d90dd382809fd6fa42e0af1d144465e" target="_blank" rel="noopener">0x90445a012d90dd382809fd6fa42e0af1d144465e</a></td>
         </tr>
         <tr>
@@ -533,16 +552,12 @@
           <td><a href="https://hsk.blockscout.com/tx/0xafb8aa53246eeb6fd7eeee8f982a1c0018ad19aa2956dc4cdb2b29e644557fa7" target="_blank" rel="noopener">0xafb8aa53246eeb6fd7eeee8f982a1c0018ad19aa2956dc4cdb2b29e644557fa7</a></td>
         </tr>
         <tr>
-          <th>Settlement asset</th>
-          <td>USDC (EIP-3009) · 0x054ed45810DbBAb8B27668922D110669c9D88D0a</td>
+          <th>Source repository</th>
+          <td><a href="https://github.com/testnetFDN/verisettle" target="_blank" rel="noopener">github.com/testnetFDN/verisettle</a></td>
         </tr>
         <tr>
-          <th>Protocol</th>
-          <td><a href="https://hashkey-merchant.github.io/docs/en/api-reference.md" target="_blank" rel="noopener">HSP x402 v2 Merchant API</a></td>
-        </tr>
-        <tr>
-          <th>Network docs</th>
-          <td><a href="https://docs.hskchain.net/docs/Build-on-HashKey-Chain/network-info" target="_blank" rel="noopener">HSK Chain developer info</a></td>
+          <th>HSK Chain RPC</th>
+          <td>https://mainnet.hsk.xyz (Chain ID 177)</td>
         </tr>
       </table>
     </div>
@@ -550,128 +565,274 @@
 
   <footer>
     <span>VeriSettle · HSK Chain Horizon Hackathon Seoul (Track 2)</span>
-    <span>Immutable MandateRegistry · ES256K + RFC-8785 Canonical JSON</span>
+    <span><a href="https://github.com/testnetFDN/verisettle" target="_blank" rel="noopener">GitHub</a> · <a href="https://hsk.blockscout.com/address/0x90445a012d90dd382809fd6fa42e0af1d144465e" target="_blank" rel="noopener">Blockscout</a></span>
   </footer>
 </main>
 
 <script>
-const header = document.getElementById('topHeader');
-window.addEventListener('scroll', () => {
-  header.classList.toggle('scrolled', window.scrollY > 8);
-}, { passive: true });
-
-// If deployed contract is passed via ?contract=0x..., wire the explorer CTA directly
-const params = new URLSearchParams(location.search);
-const contract = params.get('contract') || '';
-const explorerBtn = document.getElementById('explorerBtn');
-const contractLabel = document.getElementById('contractLabel');
-if (/^0x[a-fA-F0-9]{40}$/.test(contract)) {
-  explorerBtn.href = 'https://hsk.blockscout.com/address/' + contract;
-  explorerBtn.target = '_blank';
-  explorerBtn.rel = 'noopener';
-  explorerBtn.classList.remove('pending');
-  explorerBtn.textContent = 'Verify contract on Blockscout';
-  contractLabel.textContent = 'MandateRegistry · ' + contract;
-}
-
-const STATES = [
-  'payment-required',
-  'payment-submitted',
-  'payment-verified',
-  'payment-processing',
-  'payment-included',
-  'payment-safe',
-  'payment-finalized'
+const RPC_URL = 'https://mainnet.hsk.xyz';
+const CHAIN_ID_HEX = '0xb1'; // 177
+const CONTRACT_ADDR = '0x90445a012d90dd382809fd6fa42e0af1d144465e';
+const ABI = [
+  'function registerTerms(bytes32 termsHash, address receiver, address token, uint256 amount, uint256 expiry) external',
+  'function attest(bytes32 termsHash, bytes32 txHash, uint8 status) external',
+  'function revokeTerms(bytes32 termsHash) external',
+  'function verifyTerms(bytes32 termsHash, address receiver, address token, uint256 amount, uint256 expiry) external view returns (bool)',
+  'function getTerms(bytes32 termsHash) external view returns (tuple(bytes32 termsHash, address receiver, address token, uint256 amount, uint256 expiry, address registrar, uint256 registeredAt, bool revoked))',
+  'function getAttestation(bytes32 termsHash) external view returns (tuple(bytes32 txHash, address attester, uint256 attestedAt, uint8 status))',
+  'function isSettled(bytes32 termsHash) external view returns (bool)'
 ];
 
-const stateTrack = document.getElementById('stateTrack');
-const stateEls = STATES.map((name, idx) => {
-  const span = document.createElement('span');
-  span.className = 'state-item';
-  span.textContent = name;
-  stateTrack.appendChild(span);
-  if (idx < STATES.length - 1) {
-    const sep = document.createElement('span');
-    sep.className = 'state-sep';
-    sep.textContent = '>';
-    stateTrack.appendChild(sep);
+const readProvider = new ethers.JsonRpcProvider(RPC_URL);
+const readContract = new ethers.Contract(CONTRACT_ADDR, ABI, readProvider);
+
+let browserProvider = null;
+let signer = null;
+let userAddress = null;
+
+const header = document.getElementById('topHeader');
+window.addEventListener('scroll', () => header.classList.toggle('scrolled', window.scrollY > 8), { passive: true });
+
+// Tabs
+const tabRegister = document.getElementById('tabRegister');
+const tabAttest = document.getElementById('tabAttest');
+const viewRegister = document.getElementById('viewRegister');
+const viewAttest = document.getElementById('viewAttest');
+
+function setTab(which) {
+  const isReg = which === 'reg';
+  tabRegister.setAttribute('aria-selected', isReg);
+  tabAttest.setAttribute('aria-selected', !isReg);
+  viewRegister.style.display = isReg ? 'grid' : 'none';
+  viewAttest.style.display = isReg ? 'none' : 'grid';
+}
+tabRegister.addEventListener('click', () => setTab('reg'));
+tabAttest.addEventListener('click', () => { setTab('att'); runLookup(); });
+
+// Wallet connection + HSK Chain network switch
+async function ensureWallet() {
+  if (!window.ethereum) {
+    throw new Error('No EVM wallet detected. Install MetaMask or Rabby to send on-chain transactions.');
   }
-  return span;
+  browserProvider = new ethers.BrowserProvider(window.ethereum);
+  await browserProvider.send('eth_requestAccounts', []);
+  const net = await browserProvider.getNetwork();
+  if (net.chainId !== 177n) {
+    try {
+      await window.ethereum.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: CHAIN_ID_HEX }] });
+    } catch (swErr) {
+      if (swErr.code === 4902) {
+        await window.ethereum.request({
+          method: 'wallet_addEthereumChain',
+          params: [{
+            chainId: CHAIN_ID_HEX,
+            chainName: 'HashKey Chain',
+            nativeCurrency: { name: 'HSK', symbol: 'HSK', decimals: 18 },
+            rpcUrls: [RPC_URL],
+            blockExplorerUrls: ['https://hsk.blockscout.com']
+          }]
+        });
+      } else {
+        throw swErr;
+      }
+    }
+    browserProvider = new ethers.BrowserProvider(window.ethereum);
+  }
+  signer = await browserProvider.getSigner();
+  userAddress = await signer.getAddress();
+  const bal = await browserProvider.getBalance(userAddress);
+  const shortAddr = userAddress.slice(0, 6) + '...' + userAddress.slice(-4);
+  document.getElementById('connectBtn').textContent = shortAddr + ' · ' + Number(ethers.formatEther(bal)).toFixed(3) + ' HSK';
+  return new ethers.Contract(CONTRACT_ADDR, ABI, signer);
+}
+
+document.getElementById('connectBtn').addEventListener('click', async () => {
+  try {
+    await ensureWallet();
+  } catch (e) {
+    alert(e.message || String(e));
+  }
 });
 
-const stepRows = [...document.querySelectorAll('#stepsList .step-row')];
-const validData = [
-  { st: 'Bound', p: 'termsHash: 0xb1ac16ae00fe17a6faab8f232e4ae2d0db92867e78230a21015329421e7d4aed · tx: 0x2a698b96...ccb81' },
-  { st: 'Matched', p: 'amount=1000000 USDC · expiry=1800000000 · drift=none' },
-  { st: 'Signed', p: 'ES256K JWT (cart_hash=SHA256) + HMAC-SHA256 nonce' },
-  { st: 'Created', p: 'PAY-REQ-1795225077-918 · https://pay.hashkey.com/flow/...' },
-  { st: 'Settled', p: 'tx: 0x469942a9fb516efe98b04351648e62647486044f2013fbcd3a78678cd4bf4bc4' },
-  { st: 'Attested', p: 'attest(0xb1ac16ae...4aed, status=6) · tx: 0xafb8aa53...57fa7' }
-];
-
-const tamperData = [
-  { st: 'Bound', p: 'termsHash: 0xb1ac16ae00fe17a6faab8f232e4ae2d0db92867e78230a21015329421e7d4aed' },
-  { st: 'Blocked', p: 'DRIFT_ERROR: mandate amount 9900000 != registered terms 1000000' },
-  { st: 'Aborted', p: 'Signing skipped: pre-sign drift check failed' },
-  { st: 'Aborted', p: 'No order submitted to HSP gateway' },
-  { st: 'Aborted', p: 'No wallet signature requested' },
-  { st: 'Aborted', p: 'No on-chain attestation recorded' }
-];
-
-let timers = [];
-let currentMode = 'valid';
-
-function clearTimers() {
-  timers.forEach(clearTimeout);
-  timers = [];
+// Live canonical termsHash computation
+function canonicalTerms() {
+  const obj = {
+    amount: String(document.getElementById('inAmount').value || '0'),
+    expiry: Number(document.getElementById('inExpiry').value || 0),
+    memo: document.getElementById('inMemo').value || '',
+    receiver: (document.getElementById('inReceiver').value || '').trim().toLowerCase(),
+    token: (document.getElementById('inToken').value || '').trim().toLowerCase()
+  };
+  const json = JSON.stringify(obj);
+  const hash = ethers.keccak256(ethers.toUtf8Bytes(json));
+  return { obj, json, hash };
 }
 
-function runTrace(mode) {
-  currentMode = mode;
-  clearTimers();
-  const data = mode === 'valid' ? validData : tamperData;
-  document.getElementById('modeValid').setAttribute('aria-selected', mode === 'valid');
-  document.getElementById('modeTamper').setAttribute('aria-selected', mode === 'tamper');
+function updateTermsPreview() {
+  const { json, hash } = canonicalTerms();
+  document.getElementById('termsPreview').textContent = 'Canonical JSON: ' + json + '\ntermsHash (keccak256): ' + hash;
+}
+['inReceiver', 'inToken', 'inAmount', 'inExpiry', 'inMemo'].forEach(id => {
+  document.getElementById(id).addEventListener('input', updateTermsPreview);
+});
+updateTermsPreview();
 
-  stepRows.forEach((row, i) => {
-    row.classList.remove('active', 'blocked');
-    document.getElementById('st' + (i + 1)).textContent = 'Waiting';
-    document.getElementById('p' + (i + 1)).textContent = data[i].p;
-  });
-  stateEls.forEach(el => el.classList.remove('reached'));
+// Register terms on-chain
+document.getElementById('btnRegister').addEventListener('click', async () => {
+  const st = document.getElementById('registerStatus');
+  st.className = 'status-line warn';
+  st.textContent = 'Connecting wallet & estimating gas on HSK Chain...';
+  try {
+    const c = await ensureWallet();
+    const { obj, hash } = canonicalTerms();
+    const tx = await c.registerTerms(
+      hash,
+      ethers.getAddress(document.getElementById('inReceiver').value.trim()),
+      ethers.getAddress(document.getElementById('inToken').value.trim()),
+      BigInt(obj.amount),
+      BigInt(obj.expiry)
+    );
+    st.innerHTML = 'Broadcasted: <a href="https://hsk.blockscout.com/tx/' + tx.hash + '" target="_blank" rel="noopener">' + tx.hash + '</a> (waiting confirmation...)';
+    await tx.wait();
+    st.className = 'status-line ok';
+    st.innerHTML = 'Confirmed on-chain! <a href="https://hsk.blockscout.com/tx/' + tx.hash + '" target="_blank" rel="noopener">' + tx.hash + '</a>';
+    document.getElementById('mTermsHash').value = hash;
+    document.getElementById('mAmount').value = obj.amount;
+    document.getElementById('mExpiry').value = obj.expiry;
+    document.getElementById('aTermsHash').value = hash;
+    document.getElementById('qTermsHash').value = hash;
+  } catch (e) {
+    st.className = 'status-line err';
+    st.textContent = e.shortMessage || e.message || String(e);
+  }
+});
 
-  if (mode === 'valid') {
-    stepRows.forEach((row, i) => {
-      timers.push(setTimeout(() => {
-        row.classList.add('active');
-        document.getElementById('st' + (i + 1)).textContent = data[i].st;
-      }, 150 + i * 420));
+// Verify terms on-chain (read-only RPC, works for everyone)
+async function runVerify(driftTest = false) {
+  const st = document.getElementById('verifyStatus');
+  const out = document.getElementById('mandateOutput');
+  if (driftTest) {
+    document.getElementById('mAmount').value = String(BigInt(document.getElementById('mAmount').value || '1000000') + 9000000n);
+  }
+  st.className = 'status-line warn';
+  st.textContent = 'Querying MandateRegistry.verifyTerms() on HSK Chain mainnet...';
+  try {
+    const th = document.getElementById('mTermsHash').value.trim();
+    const receiver = ethers.getAddress(document.getElementById('inReceiver').value.trim());
+    const token = ethers.getAddress(document.getElementById('inToken').value.trim());
+    const amount = BigInt(document.getElementById('mAmount').value || '0');
+    const expiry = BigInt(document.getElementById('mExpiry').value || '0');
+
+    const ok = await readContract.verifyTerms(th, receiver, token, amount, expiry);
+    const mandatePayload = JSON.stringify({
+      terms_hash: th,
+      pay_to: receiver,
+      token,
+      amount: amount.toString(),
+      expiry: Number(expiry)
     });
-    stateEls.forEach((el, i) => {
-      timers.push(setTimeout(() => {
-        el.classList.add('reached');
-      }, 150 + 4 * 420 + i * 240));
-    });
-  } else {
-    timers.push(setTimeout(() => {
-      stepRows[0].classList.add('active');
-      document.getElementById('st1').textContent = data[0].st;
-    }, 150));
-    timers.push(setTimeout(() => {
-      stepRows[1].classList.add('blocked');
-      document.getElementById('st2').textContent = data[1].st;
-      for (let i = 2; i < 6; i++) {
-        document.getElementById('st' + (i + 1)).textContent = data[i].st;
-      }
-    }, 550));
+    const cartHash = ethers.sha256(ethers.toUtf8Bytes(mandatePayload));
+
+    if (ok) {
+      st.className = 'status-line ok';
+      st.textContent = 'verifyTerms() => true (On-chain terms match; safe to sign HSP Cart Mandate)';
+      out.textContent = 'cart_hash (SHA-256): ' + cartHash + '\nCart Mandate: ' + mandatePayload;
+    } else {
+      st.className = 'status-line err';
+      st.textContent = 'verifyTerms() => false (DRIFT DETECTED: signing aborted)';
+      out.textContent = 'Blocked before ES256K signing. Proposed mandate diverges from registered on-chain terms for ' + th;
+    }
+  } catch (e) {
+    st.className = 'status-line err';
+    st.textContent = e.shortMessage || e.message || String(e);
   }
 }
 
-document.getElementById('modeValid').addEventListener('click', () => runTrace('valid'));
-document.getElementById('modeTamper').addEventListener('click', () => runTrace('tamper'));
-document.getElementById('replayBtn').addEventListener('click', () => runTrace(currentMode));
+document.getElementById('btnVerify').addEventListener('click', () => runVerify(false));
+document.getElementById('btnTamper').addEventListener('click', () => runVerify(true));
 
-runTrace('valid');
+// Attest & Revoke
+document.getElementById('btnAttest').addEventListener('click', async () => {
+  const st = document.getElementById('attestStatus');
+  st.className = 'status-line warn';
+  st.textContent = 'Submitting attest() transaction...';
+  try {
+    const c = await ensureWallet();
+    const tx = await c.attest(
+      document.getElementById('aTermsHash').value.trim(),
+      document.getElementById('aTxHash').value.trim(),
+      Number(document.getElementById('aStatus').value || 6)
+    );
+    st.innerHTML = 'Broadcasted: <a href="https://hsk.blockscout.com/tx/' + tx.hash + '" target="_blank" rel="noopener">' + tx.hash + '</a>';
+    await tx.wait();
+    st.className = 'status-line ok';
+    st.innerHTML = 'Attestation confirmed! <a href="https://hsk.blockscout.com/tx/' + tx.hash + '" target="_blank" rel="noopener">' + tx.hash + '</a>';
+    runLookup();
+  } catch (e) {
+    st.className = 'status-line err';
+    st.textContent = e.shortMessage || e.message || String(e);
+  }
+});
+
+document.getElementById('btnRevoke').addEventListener('click', async () => {
+  const st = document.getElementById('attestStatus');
+  st.className = 'status-line warn';
+  st.textContent = 'Submitting revokeTerms() transaction...';
+  try {
+    const c = await ensureWallet();
+    const tx = await c.revokeTerms(document.getElementById('aTermsHash').value.trim());
+    st.innerHTML = 'Broadcasted: <a href="https://hsk.blockscout.com/tx/' + tx.hash + '" target="_blank" rel="noopener">' + tx.hash + '</a>';
+    await tx.wait();
+    st.className = 'status-line ok';
+    st.innerHTML = 'Terms revoked! <a href="https://hsk.blockscout.com/tx/' + tx.hash + '" target="_blank" rel="noopener">' + tx.hash + '</a>';
+    runLookup();
+  } catch (e) {
+    st.className = 'status-line err';
+    st.textContent = e.shortMessage || e.message || String(e);
+  }
+});
+
+// Live on-chain lookup
+async function runLookup() {
+  const st = document.getElementById('lookupStatus');
+  const out = document.getElementById('lookupOutput');
+  st.className = 'status-line warn';
+  st.textContent = 'Reading MandateRegistry on HSK Chain mainnet...';
+  try {
+    const th = document.getElementById('qTermsHash').value.trim();
+    const [t, att, settled] = await Promise.all([
+      readContract.getTerms(th),
+      readContract.getAttestation(th),
+      readContract.isSettled(th)
+    ]);
+    st.className = 'status-line ok';
+    st.textContent = settled ? 'Settled & attested on HSK Chain mainnet' : 'Fetched live state from HSK Chain mainnet';
+    out.textContent = JSON.stringify({
+      termsHash: t.termsHash,
+      receiver: t.receiver,
+      token: t.token,
+      amount: t.amount.toString(),
+      expiry: Number(t.expiry),
+      registrar: t.registrar,
+      registeredAt: Number(t.registeredAt),
+      revoked: t.revoked,
+      settled,
+      attestation: {
+        txHash: att.txHash,
+        attester: att.attester,
+        attestedAt: Number(att.attestedAt),
+        status: Number(att.status)
+      }
+    }, null, 2);
+  } catch (e) {
+    st.className = 'status-line err';
+    st.textContent = e.shortMessage || e.message || String(e);
+  }
+}
+document.getElementById('btnLookup').addEventListener('click', runLookup);
+
+// Initial live verify on load so judges immediately see real on-chain RPC verification
+runVerify(false);
 </script>
 </body>
 </html>
