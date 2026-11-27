@@ -1,0 +1,5 @@
+requests>=2.31
+eth-keys>=0.5
+eth-utils>=4.0
+eth-abi>=5.0
+py-solc-x>=2.0

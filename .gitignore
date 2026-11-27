@@ -1,0 +1,11 @@
+*.key
+.env
+.env.*
+.venv/
+__pycache__/
+*.pyc
+.zcode-site/
+.zcode-site.json
+verisettle-web.zip
+*.mp4
+*.webm
